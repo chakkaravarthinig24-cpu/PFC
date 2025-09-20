@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #1a3a8f 0%, #1e40af 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .main {
+            display: flex;
+            height: 500px;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #f8fafc;
+            padding: 20px;
+            border-right: 1px solid #e2e8f0;
+        }
+        
+        .user-profile {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .avatar {
+            width: 70px;
+            height: 70px;
+            background: #1e40af;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .user-type {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .user-type-btn {
+            padding: 5px 10px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        
+        .user-type-btn.active {
+            background: #1e40af;
+            color: white;
+        }
+        
+        .finance-menu {
+            list-style: none;
+        }
+        
+        .finance-menu li {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .finance-menu li:hover {
+            background: #e2e8f0;
+        }
+        
+        .finance-menu li.active {
+            background: #1e40af;
+            color: white;
+        }
+        
+        .finance-menu li i {
+            margin-right: 10px;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-header img {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .bot-message {
+            background: #f1f5f9;
+            border-top-left-radius: 4px;
+            align-self: flex-start;
+        }
+        
+        .user-message {
+            background: #1e40af;
+            color: white;
+            border-top-right-radius: 4px;
+            align-self: flex-end;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .chat-input button {
+            background: #1e40af;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .insight-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .insight-card h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #1e40af;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .main {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Personal Finance Chatbot</h1>
+            <p>Intelligent guidance for savings, taxes, and investments</p>
+        </div>
+        
+        <div class="main">
+            <div class="sidebar">
+                <div class="user-profile">
+                    <div class="avatar">JD</div>
+                    <h3>John Doe</h3>
+                    <div class="user-type">
+                        <button class="user-type-btn active" id="student-btn">Student</button>
+                        <button class="user-type-btn" id="professional-btn">Professional</button>
+                    </div>
+                </div>
+                
+                <ul class="finance-menu">
+                    <li class="active"><i>💬</i> Chat with AI</li>
+                    <li><i>💰</i> Savings</li>
+                    <li><i>📊</i> Taxes</li>
+                    <li><i>📈</i> Investments</li>
+                    <li><i>📋</i> Budget Summary</li>
+                    <li><i>💡</i> Spending Insights</li>
+                </ul>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-header">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzFlNDBhZiI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgMThjLTQuNDEgMC04LTMuNTktOC04czMuNTktOCA4LTggOCAzLjU5IDggOC0zLjU5IDgtOCA4eiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTYiIHI9IjIiLz48cGF0aCBkPSJNNi 0tIHN2Zz4=" alt="AI Icon">
+                    <h3>Finance Assistant</h3>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        Hi there! I'm your personal finance assistant. How can I help you with savings, taxes, or investments today?
+                        <div class="message-time">2:45 PM</div>
+                    </div>
+                    
+                    <div class="message user-message">
+                        I'm a student and I want to start saving money. Any tips?
+                        <div class="message-time">2:46 PM</div>
+                    </div>
+                    
+                    <div class="message bot-message">
+                        That's great! As a student, I recommend starting with a budget. Track your expenses for a month, then identify areas where you can cut back. Even saving $20 per week can add up to over $1,000 in a year!
+                        <div class="message-time">2:47 PM</div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <h3>Your Savings Potential</h3>
+                        <p>Based on student profiles, you could save approximately $150 per month by making small adjustments:</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                        <p>65% of students successfully increase savings by 30% within 3 months using our advice.</p>
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="message-input" placeholder="Type your message here...">
+                    <button id="send-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageInput = document.getElementById('message-input');
+            const sendButton = document.getElementById('send-button');
+            const studentBtn = document.getElementById('student-btn');
+            const professionalBtn = document.getElementById('professional-btn');
+            
+            // Set up event listeners
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            studentBtn.addEventListener('click', function() {
+                studentBtn.classList.add('active');
+                professionalBtn.classList.remove('active');
+                addBotMessage("I see you're a student. Let me tailor my advice for your situation!");
+            });
+            
+            professionalBtn.addEventListener('click', function() {
+                professionalBtn.classList.add('active');
+                studentBtn.classList.remove('active');
+                addBotMessage("I see you're a professional. Let me adjust my recommendations for your income level!");
+            });
+            
+            // Function to send a message
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    addUserMessage(message);
+                    messageInput.value = '';
+                    
+                    // Simulate AI response after a short delay
+                    setTimeout(() => {
+                        generateBotResponse(message);
+                    }, 1000);
+                }
+            }
+            
+            // Function to add a user message
+            function addUserMessage(text) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', 'user-message');
+                
+                const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                messageElement.innerHTML = `
+                    ${text}
+                    <div class="message-time">${time}</div>
+                `;
+                
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to add a bot message
+            function addBotMessage(text) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', 'bot-message');
+                
+                const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                messageElement.innerHTML = `
+                    ${text}
+                    <div class="message-time">${time}</div>
+                `;
+                
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to generate a bot response (simulated)
+            function generateBotResponse(userMessage) {
+                const lowerMessage = userMessage.toLowerCase();
+                let response = "";
+                
+                if (lowerMessage.includes('save') || lowerMessage.includes('saving')) {
+                    response = isStudent() ? 
+                    "As a student, consider opening a high-yield savings account. Many banks offer student accounts with no fees. Also, try using budgeting apps to track your spending." : 
+                    "As a professional, you should aim to save at least 20% of your income. Consider automating your savings and exploring certificates of deposit for better interest rates.";
+                } 
+                else if (lowerMessage.includes('tax') || lowerMessage.includes('taxes')) {
+                    response = isStudent() ? 
+                    "Students may qualify for education tax credits like the American Opportunity Credit. Keep track of your tuition expenses and student loan interest payments." : 
+                    "As a professional, consider maximizing your 401(k) contributions, which can reduce your taxable income. Also, look into itemizing deductions if you have significant mortgage interest or charitable contributions.";
+                } 
+                else if (lowerMessage.includes('invest') || lowerMessage.includes('investment')) {
+                    response = isStudent() ? 
+                    "For students, I recommend starting with low-risk investments like index funds. You can begin with as little as $50 per month using micro-investing apps." : 
+                    "As a professional, consider a diversified portfolio with a mix of stocks, bonds, and real estate. Your higher income allows for more aggressive investment strategies.";
+                } 
+                else if (lowerMessage.includes('budget') || lowerMessage.includes('spending')) {
+                    response = "Based on your profile, I can generate a personalized budget. Would you like me to create a monthly budget plan for you?";
+                } 
+                else {
+                    response = "I can help you with savings, taxes, investments, and budgeting. What would you like to know more about?";
+                }
+                
+                addBotMessage(response);
+            }
+            
+            // Check if user is set to student
+            function isStudent() {
+                return studentBtn.classList.contains('active');
+            }
+        });
+    </script>
+</body>
+</html>
